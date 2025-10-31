@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Interactive Fixed Navigation</title>
+  <style>
+    :root{
+      --nav-height:64px;
+      --bg: rgba(255,255,255,0.8);
+      --bg-scrolled: rgba(20,20,40,0.95);
+      --accent: #0066ff;
+      --text: #0b1220;
+      --text-inv: #ffffff;
+      --glass: rgba(255,255,255,0.6);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;color:var(--text);line-height:1.5}
+
+    /* Fixed Navigation */
+    .nav{
+      position:fixed;
+      inset:0 auto auto 0; /* top:0; left:0; right:0 */
+      top:0;left:0;right:0;
+      height:var(--nav-height);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 18px;
+      gap:16px;
+      z-index:9999;
+      background:var(--bg);
+      backdrop-filter: blur(6px) saturate(120%);
+      box-shadow:0 6px 18px rgba(10,10,10,0.06);
+      transition:background 260ms ease, color 260ms ease, box-shadow 260ms ease, height 260ms ease;
+    }
+
+    /* Scrolled state */
+    .nav.scrolled{
+      background:var(--bg-scrolled);
+      color:var(--text-inv);
+      box-shadow:0 8px 30px rgba(2,6,23,0.5);
+      height:56px;
+    }
+
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+    .brand .logo{
+      width:36px;height:36px;border-radius:8px;display:inline-grid;place-items:center;font-weight:700;background:linear-gradient(135deg,var(--accent),#00c2ff);color:#fff
+    }
+    nav ul{list-style:none;display:flex;gap:8px;margin:0;padding:0;align-items:center}
+    nav a{
+      display:inline-block;padding:10px 12px;border-radius:8px;text-decoration:none;color:inherit;font-weight:600;transition:background 180ms, transform 120ms, color 180ms;
+    }
+
+    /* Hover effect */
+    nav a:hover{
+      transform:translateY(-2px);
+      background:rgba(0,0,0,0.06);
+    }
+    .nav.scrolled nav a:hover{background:rgba(255,255,255,0.06)}
+
+    /* Active state (JS-controlled) */
+    nav a.active{
+      background:linear-gradient(90deg,var(--accent),#00c2ff);
+      color:var(--text-inv);
+      box-shadow:0 6px 18px rgba(0,100,255,0.18);
+    }
+
+    /* Right side controls */
+    .controls{display:flex;gap:12px;align-items:center}
+    .btn{padding:8px 12px;border-radius:8px;border:0;background:transparent;cursor:pointer;font-weight:600}
+
+    /* Mobile hamburger */
+    .hamburger{display:none;width:44px;height:44px;align-items:center;justify-content:center;border-radius:8px}
+
+    /* Mobile menu (dropdown) */
+    .mobile-menu{display:none;position:fixed;top:var(--nav-height);left:0;right:0;background:var(--bg);backdrop-filter:blur(6px);box-shadow:0 6px 20px rgba(2,6,23,0.08);padding:12px}
+    .mobile-menu.open{display:block}
+    .mobile-menu a{display:block;padding:12px;border-radius:8px;margin-bottom:6px}
+
+    /* Demo page sections */
+    main{padding-top:calc(var(--nav-height) + 18px)}
+    section{min-height:80vh;padding:44px 20px;border-bottom:1px solid rgba(10,10,10,0.04)}
+    h1,h2{margin:0 0 12px}
+
+    /* Small screen responsive */
+    @media (max-width:820px){
+      nav ul{display:none}
+      .hamburger{display:flex}
+    }
+
+    /* Accessibility focus styles */
+    a:focus{outline:3px solid rgba(0,102,255,0.18);outline-offset:3px}
+  </style>
+</head>
+<body>
+
+  <header class="nav" id="siteNav" role="banner">
+    <a class="brand" href="#">
+      <span class="logo">S</span>
+      <span class="site-title">SiteName</span>
+    </a>
+
+    <nav role="navigation" aria-label="Main navigation">
+      <ul id="navList">
+        <li><a href="#home" data-target="home" class="nav-link">Home</a></li>
+        <li><a href="#about" data-target="about" class="nav-link">About</a></li>
+        <li><a href="#services" data-target="services" class="nav-link">Services</a></li>
+        <li><a href="#work" data-target="work" class="nav-link">Work</a></li>
+        <li><a href="#contact" data-target="contact" class="nav-link">Contact</a></li>
+      </ul>
+    </nav>
+
+    <div class="controls">
+      <button class="btn" title="Toggle theme" id="themeBtn">Theme</button>
+      <button class="hamburger" id="hamburger" aria-expanded="false" aria-controls="mobileMenu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"></path></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="mobileMenu" class="mobile-menu" role="menu" aria-hidden="true">
+    <a href="#home" data-target="home">Home</a>
+    <a href="#about" data-target="about">About</a>
+    <a href="#services" data-target="services">Services</a>
+    <a href="#work" data-target="work">Work</a>
+    <a href="#contact" data-target="contact">Contact</a>
+  </div>
+
+  <main>
+    <section id="home">
+      <h1>Home</h1>
+      <p>This is the Home section. Scroll down to see the nav change style when the page is scrolled.</p>
+    </section>
+
+    <section id="about">
+      <h2>About</h2>
+      <p>About section content. Hover the menu items to see the hover styles.</p>
+    </section>
+
+    <section id="services">
+      <h2>Services</h2>
+      <p>Services details go here.</p>
+    </section>
+
+    <section id="work">
+      <h2>Work</h2>
+      <p>Some recent projects and case studies.</p>
+    </section>
+
+    <section id="contact">
+      <h2>Contact</h2>
+      <p>Contact information and a sample contact form (not included).</p>
+    </section>
+  </main>
+
+  <script>
+    // Cache elements
+    const nav = document.getElementById('siteNav');
+    const links = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('main section');
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const themeBtn = document.getElementById('themeBtn');
+
+    // 1) Change nav style on scroll
+    const SCROLL_THRESHOLD = 60;
+    function onScroll(){
+      if(window.scrollY > SCROLL_THRESHOLD){
+        nav.classList.add('scrolled');
+      } else {
+        nav.classList.remove('scrolled');
+      }
+    }
+    window.addEventListener('scroll', onScroll, {passive:true});
+    onScroll(); // run once on load
+
+    // 2) Highlight current section in nav using IntersectionObserver
+    const observerOptions = {
+      root: null,
+      rootMargin: '0px 0px -40% 0px', // trigger when section is ~60% visible
+      threshold: 0
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const id = entry.target.id;
+        const navLink = document.querySelector(`.nav-link[data-target="${id}"]`);
+        if(entry.isIntersecting){
+          // remove active from all then add to the one in view
+          links.forEach(l => l.classList.remove('active'));
+          if(navLink) navLink.classList.add('active');
+        }
+      });
+    }, observerOptions);
+
+    sections.forEach(sec => observer.observe(sec));
+
+    // 3) Smooth scroll behaviour for nav links
+    document.querySelectorAll('a[data-target]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        const id = a.getAttribute('data-target');
+        const el = document.getElementById(id);
+        if(el){
+          window.scrollTo({top: el.offsetTop - (nav.offsetHeight - 6), behavior:'smooth'});
+        }
+        // close mobile menu if open
+        if(mobileMenu.classList.contains('open')){
+          toggleMobileMenu(false);
+        }
+      });
+    });
+
+    // 4) Mobile hamburger toggle
+    function toggleMobileMenu(force){
+      const shouldOpen = typeof force === 'boolean' ? force : !mobileMenu.classList.contains('open');
+      if(shouldOpen){
+        mobileMenu.classList.add('open');
+        hamburger.setAttribute('aria-expanded','true');
+        mobileMenu.setAttribute('aria-hidden','false');
+      } else {
+        mobileMenu.classList.remove('open');
+        hamburger.setAttribute('aria-expanded','false');
+        mobileMenu.setAttribute('aria-hidden','true');
+      }
+    }
+    hamburger.addEventListener('click', () => toggleMobileMenu());
+
+    // Close mobile menu when clicking outside
+    document.addEventListener('click', (evt) => {
+      if(window.innerWidth <= 820){
+        if(!evt.composedPath().includes(mobileMenu) && !evt.composedPath().includes(hamburger)){
+          toggleMobileMenu(false);
+        }
+      }
+    });
+
+    // 5) Simple theme toggle (for demo) -- toggles a dark class on body
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      if(document.body.classList.contains('dark')){
+        document.documentElement.style.setProperty('--bg','rgba(10,10,20,0.9)');
+        document.documentElement.style.setProperty('--bg-scrolled','rgba(8,8,12,0.95)');
+        document.documentElement.style.setProperty('--text','#e6eefc');
+        document.documentElement.style.setProperty('--text-inv','#fff');
+      } else {
+        document.documentElement.style.setProperty('--bg','rgba(255,255,255,0.8)');
+        document.documentElement.style.setProperty('--bg-scrolled','rgba(20,20,40,0.95)');
+        document.documentElement.style.setProperty('--text','#0b1220');
+        document.documentElement.style.setProperty('--text-inv','#fff');
+      }
+    });
+
+    // 6) Improve hover accessibility for touch devices: briefly show hover visual on touchstart
+    document.querySelectorAll('nav a, #mobileMenu a').forEach(el => {
+      el.addEventListener('touchstart', () => {
+        el.classList.add('touched');
+        setTimeout(() => el.classList.remove('touched'), 400);
+      }, {passive:true});
+    });
+  </script>
+</body>
+</html>
